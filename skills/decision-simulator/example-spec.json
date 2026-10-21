@@ -1,0 +1,45 @@
+{
+ "id": "example-car-2026",
+ "title": "Car: lease, buy used, or keep",
+ "question": "Lease a new EV, buy a three-year-old hybrid, or keep the 12-year-old petrol car for two more years?",
+ "date": "2026-10-16",
+ "weights_source": "user",
+ "options": [
+  {"id": "lease-ev", "name": "Lease EV"},
+  {"id": "used-hybrid", "name": "Used hybrid"},
+  {"id": "keep", "name": "Keep current car"}
+ ],
+ "criteria": [
+  {"id": "cost", "name": "Two-year cost", "weight": 8, "note": "10 = cheapest", "must": {"min": 2, "why": "Above €14,000 over two years is off the table (the low anchor)"}},
+  {"id": "reliability", "name": "Reliability", "weight": 6, "note": "10 = no breakdown risk"},
+  {"id": "flex", "name": "Flexibility", "weight": 4, "note": "10 = easy to exit early"},
+  {"id": "comfort", "name": "Comfort and safety", "weight": 3},
+  {"id": "footprint", "name": "Emissions", "weight": 2}
+ ],
+ "scores": {
+  "lease-ev":    {"cost": {"s": 3.0, "why": "€450/mo + €2,000 down ≈ €12,800 over 24 months", "src": "illustrative quote"},
+                  "reliability": {"s": 9, "why": "New, under warranty and lease service"},
+                  "flex": {"s": 3, "why": "Early exit fee typically 3-6 monthly payments", "src": "estimate"},
+                  "comfort": {"s": 9, "why": "Current safety kit, quiet"},
+                  "footprint": {"s": 9, "why": "Zero tailpipe; grid mix applies"}},
+  "used-hybrid": {"cost": {"s": 6.4, "why": "€22k buy, ~€17.5k resale: ~€4,500 depreciation + running costs ≈ €8,500", "src": "illustrative"},
+                  "reliability": {"s": 7, "why": "Three years old; hybrid drivetrains have a good record"},
+                  "flex": {"s": 7, "why": "Can sell any time, at a resale discount"},
+                  "comfort": {"s": 7, "why": "Modern enough; mid-range trim assumed"},
+                  "footprint": {"s": 6, "why": "Lower fuel use than petrol"}},
+  "keep":        {"cost": {"s": 8.0, "why": "~€1,200 depreciation + ~€2,500 expected repairs + ~€2,800 fuel ≈ €6,500", "src": "estimate"},
+                  "reliability": {"s": 3, "why": "12 years old; one major repair would change the picture"},
+                  "flex": {"s": 9, "why": "No commitment; sell or scrap at will"},
+                  "comfort": {"s": 4, "why": "Older safety kit"},
+                  "footprint": {"s": 3, "why": "Older petrol engine"}}
+ },
+ "scenarios": [
+  {"id": "base", "name": "Base", "p": 0.5},
+  {"id": "best", "name": "Best", "p": 0.25, "why": "Old car needs only ~€1,000 of repairs (≈ €5,000 total); lease promotion at €400/mo (≈ €11,600)",
+   "overrides": {"keep": {"cost": 9.2, "reliability": 5}, "lease-ev": {"cost": 3.9}}},
+  {"id": "worst", "name": "Worst", "p": 0.25, "why": "Gearbox fails on the old car (+€3,500, ≈ €10,000 total); hybrid resale €16,000 instead of €17,500 (≈ €10,000)",
+   "overrides": {"keep": {"cost": 5.2, "reliability": 2}, "used-hybrid": {"cost": 5.2}}}
+ ],
+ "assumptions": ["All money figures are illustrative, not quotes: replace them with real ones before deciding.", "Horizon two years, ~15,000 km a year, home charging available.", "Two-year cost is scored linearly between two anchors: 10 = €4,000 (keeping the car with no repairs: depreciation + fuel), 2 = €14,000 (the user's limit; must-have floor 2). Score = 10 - 8 × (cost - €4,000) / €10,000, rounded to one decimal."],
+ "sources": ["example spec for the decision-simulator skill"]
+}

@@ -10,6 +10,7 @@ Each file is a self-contained skill: copy it into `~/.claude/skills/<name>/SKILL
 |---|---|---|
 | [ss](skills/ss.md) | `/ss [N] [action]` | Grab the user's newest macOS screenshot(s) and act on them — describe, fix the bug shown, remix the design, generate artifacts. Visual channel into Claude. |
 | [fable-prompting](skills/fable-prompting/SKILL.md) | drafting/auditing prompts for Claude Fable 5 | Prompting patterns for Fable-class models from Anthropic's official guide — reasons + boundaries over rule lists, effort-level dial, async subagent orchestration, and a migration audit that finds `reasoning_extraction` triggers (silent Opus 4.8 fallback) in your existing skills and CLAUDE.md. |
+| [decision-simulator](skills/decision-simulator/SKILL.md) | "help me decide between A, B and C" | Turns a choice between 2-6 options into a self-contained interactive HTML page: your weights (set before you see the scores), evidence-backed 1-10 scores, must-haves, best/base/worst scenarios, and the exact weight or score that would flip the answer. Python 3; Node optional. Folder skill: copy the whole `decision-simulator/` folder. |
 
 ## How to install a skill
 
@@ -20,6 +21,13 @@ curl -o ~/.claude/skills/<name>/SKILL.md \
 ```
 
 Restart Claude Code. The skill name from the file's frontmatter becomes the invocation trigger.
+
+Folder skills (with `scripts/`), such as `decision-simulator`, need the whole folder:
+
+```bash
+git clone --depth 1 https://github.com/DSL55/claude-code-skills.git /tmp/ccs
+cp -r /tmp/ccs/skills/decision-simulator ~/.claude/skills/
+```
 
 ## Not a Claude Code user?
 

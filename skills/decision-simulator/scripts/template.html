@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<style>
+:root {
+  --navy:#0a1628; --card-bg:#11132a; --card-bg-2:#161830;
+  --border:rgba(255,255,255,0.08); --border-gold:rgba(212,160,23,0.35);
+  --text-1:#e8eaf0; --text-2:#8a9bbf; --text-3:#4a5568;
+  --gold:#d4a017; --gold-dim:rgba(212,160,23,0.15);
+  --red:#f87171; --amber:#fbbf24; --teal:#2dd4bf; --blue:#5b9cf6;
+  --o1:#d4a017; --o2:#5b9cf6; --o3:#2dd4bf; --o4:#c084fc; --o5:#fb923c; --o6:#f472b6;
+  --font-sans:"Inter","IBM Plex Sans",-apple-system,BlinkMacSystemFont,sans-serif;
+  --font-mono:"IBM Plex Mono","JetBrains Mono","SF Mono",Menlo,monospace;
+}
+:root[data-theme="light"] {
+  --navy:#ffffff; --card-bg:#f5f5f3; --card-bg-2:#ebebea;
+  --border:rgba(0,0,0,0.12); --border-gold:rgba(163,120,0,0.4);
+  --text-1:#0a1628; --text-2:#4a5568; --text-3:#8a8a8a;
+  --gold:#a37800; --gold-dim:rgba(163,120,0,0.08);
+  --red:#c0392b; --amber:#b8860b; --teal:#0d7a72; --blue:#1d4ed8;
+  --o1:#a37800; --o2:#1d4ed8; --o3:#0d7a72; --o4:#7c3aed; --o5:#c2410c; --o6:#be185d;
+}
+* { box-sizing:border-box; }
+html, body { margin:0; background:var(--navy); color:var(--text-1); }
+body { font:15px/1.6 var(--font-sans); }
+.page { max-width:1180px; margin:0 auto; padding:32px 16px 24px; }
+@media (min-width:760px) { .page { padding:40px 48px 24px; } }
+.mono, .num { font-family:var(--font-mono); font-variant-numeric:tabular-nums; }
+.doc-header { border-bottom:2px solid var(--gold); padding-bottom:14px; margin-bottom:20px; display:flex; gap:16px; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; }
+.doc-kicker { font:10px var(--font-mono); text-transform:uppercase; letter-spacing:.12em; color:var(--gold); }
+.doc-title { font-size:28px; font-weight:500; margin:4px 0 2px; line-height:1.25; }
+.doc-subtitle { font-size:13px; color:var(--text-2); margin:0; }
+button, .btn { font:11px var(--font-mono); text-transform:uppercase; letter-spacing:.06em; color:var(--text-1); background:var(--card-bg-2); border:0.5px solid var(--border-gold); border-radius:6px; padding:7px 12px; cursor:pointer; }
+button:hover { border-color:var(--gold); }
+button.on { background:var(--gold-dim); color:var(--gold); border-color:var(--gold); }
+.viewbar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:0 0 18px; }
+.viewbar .lbl { font:10px var(--font-mono); text-transform:uppercase; color:var(--text-2); margin-right:4px; }
+.prob { display:inline-flex; align-items:center; gap:4px; font:11px var(--font-mono); color:var(--text-2); }
+.prob input { width:52px; }
+.card { background:var(--card-bg); border:0.5px solid var(--border); border-radius:8px; padding:20px 24px; margin-bottom:16px; min-width:0; }
+.card__title { font:11px var(--font-mono); text-transform:uppercase; letter-spacing:.1em; color:var(--gold); margin:0 0 12px; }
+.card__hint { font-size:12px; color:var(--text-2); margin:-6px 0 12px; }
+.verdict { border:1px solid var(--border-gold); }
+.verdict .lead { font-size:26px; font-weight:500; line-height:1.3; }
+.verdict ul { margin:10px 0 0; padding-left:18px; }
+.verdict li { margin:4px 0; }
+.warn { color:var(--amber); }
+.bad { color:var(--red); }
+.badge { display:inline-block; font:9px var(--font-mono); text-transform:uppercase; letter-spacing:.08em; padding:2px 7px; border-radius:10px; border:0.5px solid currentColor; vertical-align:middle; margin-left:6px; }
+.b-teal { color:var(--teal); background:rgba(45,212,191,.1); }
+.b-amber { color:var(--amber); background:rgba(251,191,36,.1); }
+.b-red { color:var(--red); background:rgba(248,113,113,.1); }
+.b-gold { color:var(--gold); background:var(--gold-dim); }
+.grid2 { display:grid; grid-template-columns:1fr; gap:16px; }
+@media (min-width:900px) { .grid2 { grid-template-columns:5fr 7fr; } }
+.grid2 > .card { margin-bottom:0; }
+.wrow { display:grid; grid-template-columns:minmax(90px,1.2fr) 2fr 64px; gap:10px; align-items:center; margin:8px 0; }
+.wrow .nm { font-size:13px; }
+.wrow .nm small { display:block; color:var(--text-2); font-size:11px; }
+.wrow .val { text-align:right; font:12px var(--font-mono); }
+.wrow .val small { display:block; color:var(--text-2); }
+input[type=range] { width:100%; accent-color:var(--gold); }
+input[type=number] { font:12px var(--font-mono); background:var(--navy); color:var(--text-1); border:0.5px solid var(--border-gold); border-radius:4px; padding:3px 4px; width:58px; }
+input[type=number].ov { border-color:var(--blue); color:var(--blue); }
+input[type=number]:disabled { opacity:.75; border-color:var(--border); }
+.bars .bar { display:grid; grid-template-columns:minmax(80px,1fr) 3fr 52px; gap:10px; align-items:center; margin:7px 0; font-size:13px; }
+.track { height:14px; background:var(--card-bg-2); border-radius:3px; overflow:hidden; }
+.fill { height:100%; }
+.bar .ko { color:var(--red); font-size:11px; }
+.bar.out .fill { opacity:.3; }
+.tablewrap { overflow-x:auto; }
+table { border-collapse:collapse; width:100%; font-size:13px; }
+th { font:10px var(--font-mono); text-transform:uppercase; letter-spacing:.06em; color:var(--text-2); text-align:left; border-bottom:1px solid var(--border-gold); padding:6px 8px; vertical-align:bottom; }
+td { border-bottom:0.5px solid var(--border); padding:7px 8px; vertical-align:top; }
+tr:hover td { background:var(--card-bg-2); }
+td.num, th.num { text-align:right; }
+.why { display:block; font-size:11px; color:var(--text-2); line-height:1.4; margin-top:3px; max-width:260px; }
+.hidewhy .why { display:none; }
+.swatch { display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:6px; vertical-align:middle; }
+.strip { width:100%; height:22px; display:block; }
+.legend { font-size:12px; color:var(--text-2); display:flex; flex-wrap:wrap; gap:12px; margin-top:6px; }
+.must { font:9px var(--font-mono); color:var(--amber); text-transform:uppercase; }
+.notes li { font-size:13px; margin:3px 0; }
+.toolbar { display:flex; flex-wrap:wrap; gap:8px; margin:6px 0 16px; }
+.toast { font:11px var(--font-mono); color:var(--teal); align-self:center; }
+.page-footer { font:10px var(--font-mono); color:var(--text-2); border-top:0.5px solid var(--border-gold); padding-top:10px; margin-top:24px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+@media print {
+  :root, :root[data-theme] {
+    --navy:#ffffff; --card-bg:#f5f5f3; --card-bg-2:#ebebea; --border:rgba(0,0,0,0.12); --border-gold:rgba(163,120,0,0.4);
+    --text-1:#0a1628; --text-2:#4a5568; --text-3:#8a8a8a; --gold:#a37800; --gold-dim:rgba(163,120,0,0.08);
+    --red:#c0392b; --amber:#b8860b; --teal:#0d7a72; --blue:#1d4ed8;
+    --o1:#a37800; --o2:#1d4ed8; --o3:#0d7a72; --o4:#7c3aed; --o5:#c2410c; --o6:#be185d;
+  }
+  html, body { background:#ffffff !important; color:#0a1628 !important; }
+  .toolbar, #theme, .viewbar button.noprint { display:none; }
+  .card { break-inside:avoid; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="doc-header">
+    <div>
+      <div class="doc-kicker" id="kicker">Decision</div>
+      <h1 class="doc-title" id="title"></h1>
+      <p class="doc-subtitle" id="question"></p>
+    </div>
+    <button id="theme" type="button" aria-label="Toggle light or dark theme">Light</button>
+  </header>
+
+  <div class="viewbar" id="viewbar"></div>
+
+  <section class="card verdict" id="verdict" aria-live="polite"></section>
+
+  <div class="grid2">
+    <section class="card">
+      <h2 class="card__title">Weights</h2>
+      <p class="card__hint">How much each criterion matters to you, 0–10. Set these before you read the scores. The gold tick marks your starting weight.</p>
+      <div id="weights"></div>
+      <div class="toolbar" style="margin:12px 0 0"><button type="button" id="resetW">Back to starting weights</button></div>
+    </section>
+    <section class="card">
+      <h2 class="card__title">Ranking</h2>
+      <p class="card__hint" id="rankHint"></p>
+      <div class="bars" id="bars"></div>
+      <div class="tablewrap" style="margin-top:14px"><table id="scenTable"></table></div>
+    </section>
+  </div>
+
+  <section class="card" style="margin-top:16px">
+    <h2 class="card__title">What would change the answer</h2>
+    <p class="card__hint">Each strip runs that criterion's weight from 0 to 10 with the others held, coloured by who leads. The white line is where the weight is now. "Score gap" is how many points one score must move to swap the top two.</p>
+    <div class="tablewrap"><table id="sens"></table></div>
+    <div class="legend" id="legend"></div>
+  </section>
+
+  <section class="card">
+    <h2 class="card__title">Scores</h2>
+    <p class="card__hint" id="scoreHint"></p>
+    <div class="toolbar"><button type="button" id="toggleWhy">Hide reasons</button></div>
+    <div class="tablewrap" id="scoresWrap"><table id="scores"></table></div>
+  </section>
+
+  <div class="grid2">
+    <section class="card">
+      <h2 class="card__title">Robustness</h2>
+      <p class="card__hint">Share of 2000 runs each option wins when every weight moves ±50% and every score ±1 at random.</p>
+      <div class="bars" id="robust"></div>
+    </section>
+    <section class="card">
+      <h2 class="card__title">Assumptions and sources</h2>
+      <ul class="notes" id="notes"></ul>
+    </section>
+  </div>
+
+  <div class="toolbar">
+    <button type="button" id="copy">Copy result for Claude</button>
+    <button type="button" id="download">Download JSON</button>
+    <button type="button" id="resetAll">Reset everything</button>
+    <span class="toast" id="toast"></span>
+  </div>
+
+  <footer class="page-footer">
+    <span>Decision simulator · github.com/DSL55/claude-code-skills</span>
+    <span id="footDate">Decision simulator</span>
+  </footer>
+</div>
+
+<script type="application/json" id="spec">__SPEC_JSON__</script>
+<script>
+/*__ENGINE__*/
+</script>
+<script>
+(function () {
+  'use strict';
+  var E = window.DecisionEngine;
+  var spec = JSON.parse(document.getElementById('spec').textContent);
+  var OPT = {}, CRIT = {};
+  spec.options.forEach(function (o, i) { OPT[o.id] = o; o.color = 'var(--o' + (i + 1) + ')'; });
+  spec.criteria.forEach(function (c) { CRIT[c.id] = c; });
+
+  function hash(s) { var h = 5381; for (var i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; return h.toString(36); }
+  var KEY = 'decision-sim:' + spec.id + ':' + hash(JSON.stringify(spec));
+  function load(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
+  function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+
+  function fresh() {
+    var base = {}, ov = {}, p = {}, w = {};
+    spec.criteria.forEach(function (c) { w[c.id] = c.weight; });
+    spec.options.forEach(function (o) {
+      base[o.id] = {};
+      spec.criteria.forEach(function (c) { base[o.id][c.id] = spec.scores[o.id][c.id].s; });
+    });
+    spec.scenarios.forEach(function (s) { ov[s.id] = JSON.parse(JSON.stringify(s.overrides || {})); p[s.id] = s.p; });
+    return { weights: w, base: base, ov: ov, p: p, view: 'expected', hideWhy: false };
+  }
+  var st = load(KEY) || fresh();
+
+  function cellFor(scen, o, c) {
+    if (scen === 'base') return st.base[o][c];
+    var x = st.ov[scen] && st.ov[scen][o] && st.ov[scen][o][c];
+    return (x !== undefined && x !== null) ? x : st.base[o][c];
+  }
+  function model() {
+    var cells = {}, iw = {};
+    spec.scenarios.forEach(function (s) {
+      cells[s.id] = {};
+      spec.options.forEach(function (o) {
+        cells[s.id][o.id] = {};
+        spec.criteria.forEach(function (c) { cells[s.id][o.id][c.id] = cellFor(s.id, o.id, c.id); });
+      });
+    });
+    spec.criteria.forEach(function (c) { iw[c.id] = c.weight; });
+    return { options: spec.options, criteria: spec.criteria, scenarios: spec.scenarios,
+      weights: st.weights, intakeWeights: iw, cells: cells, p: st.p };
+  }
+
+  var nf1 = new Intl.NumberFormat(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  var nf2 = new Intl.NumberFormat(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  var pf = new Intl.NumberFormat(undefined, { style: 'percent', maximumFractionDigits: 0 });
+  function f1(x) { return nf1.format(x); }
+  function f2(x) { return nf2.format(x); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]; }); }
+  function nm(id) { return esc(OPT[id] ? OPT[id].name : id); }
+  function sw(id) { return '<span class="swatch" style="background:' + OPT[id].color + '"></span>'; }
+  function scenName(id) { if (id === 'expected') return 'Expected'; for (var i = 0; i < spec.scenarios.length; i++) if (spec.scenarios[i].id === id) return spec.scenarios[i].name; return id; }
+  function dmy(iso) { var p = String(iso || '').split('-'); return p.length === 3 ? p[2] + '-' + p[1] + '-' + p[0] : iso; }
+
+  document.getElementById('title').textContent = spec.title;
+  document.getElementById('question').textContent = spec.question;
+  document.getElementById('kicker').textContent = 'Decision · ' + dmy(spec.date);
+  document.getElementById('footDate').textContent = 'Decision simulator · ' + dmy(spec.date);
+
+  function renderViewbar() {
+    var h = '<span class="lbl">View</span>';
+    ['expected'].concat(spec.scenarios.map(function (s) { return s.id; })).forEach(function (v) {
+      h += '<button type="button" data-view="' + esc(v) + '" class="' + (st.view === v ? 'on' : '') + '">' + esc(scenName(v)) + '</button>';
+    });
+    h += '<span class="lbl" style="margin-left:12px">Probabilities</span>';
+    spec.scenarios.forEach(function (s) {
+      h += '<label class="prob">' + esc(s.name) + ' <input type="number" min="0" max="100" step="5" data-p="' + esc(s.id) + '" value="' + Math.round(st.p[s.id] * 100) + '">%</label>';
+    });
+    document.getElementById('viewbar').innerHTML = h;
+  }
+
+  function renderWeights(m) {
+    var W = 0; spec.criteria.forEach(function (c) { W += st.weights[c.id]; });
+    var h = '';
+    spec.criteria.forEach(function (c) {
+      var w = st.weights[c.id];
+      h += '<div class="wrow"><div class="nm">' + esc(c.name) + (c.must ? ' <span class="must">must ≥ ' + f1(c.must.min) + '</span>' : '') +
+        (c.note ? '<small>' + esc(c.note) + '</small>' : '') + '</div>' +
+        '<div style="position:relative"><input type="range" min="0" max="10" step="0.5" value="' + w + '" data-w="' + esc(c.id) + '" aria-label="Weight for ' + esc(c.name) + '">' +
+        '<span style="position:absolute;left:calc(' + (c.weight * 10) + '% - 1px);top:-3px;width:2px;height:6px;background:var(--gold)"></span></div>' +
+        '<div class="val"><span id="wv-' + esc(c.id) + '">' + f1(w) + '</span><small>' + (W > 0 ? pf.format(w / W) : '–') + '</small></div></div>';
+    });
+    document.getElementById('weights').innerHTML = h;
+  }
+
+  function renderBars(id, rows, scale, fmt) {
+    var h = '';
+    rows.forEach(function (r) {
+      var out = r.ko && r.ko.length;
+      h += '<div class="bar' + (out ? ' out' : '') + '"><div>' + sw(r.id) + nm(r.id) +
+        (out ? '<div class="ko">fails ' + r.ko.map(function (k) { return esc(CRIT[k].name); }).join(', ') + '</div>' : '') + '</div>' +
+        '<div class="track"><div class="fill" style="width:' + Math.max(0, Math.min(100, r.v / scale * 100)) + '%;background:' + OPT[r.id].color + '"></div></div>' +
+        '<div class="num" style="text-align:right">' + fmt(r.v) + '</div></div>';
+    });
+    document.getElementById(id).innerHTML = h;
+  }
+
+  function renderScenTable(m) {
+    var views = ['expected'].concat(spec.scenarios.map(function (s) { return s.id; }));
+    var ranks = {};
+    views.forEach(function (v) { ranks[v] = E.rank(m, v); });
+    var h = '<thead><tr><th>Option</th>' + views.map(function (v) { return '<th class="num">' + esc(scenName(v)) + '</th>'; }).join('') + '</tr></thead><tbody>';
+    spec.options.forEach(function (o) {
+      h += '<tr><td>' + sw(o.id) + nm(o.id) + '</td>';
+      views.forEach(function (v) {
+        var r = ranks[v], pos = 0, row = null, n = 0;
+        for (var i = 0; i < r.length; i++) { if (!r[i].ko.length) n++; if (r[i].id === o.id) { row = r[i]; pos = n; } }
+        h += '<td class="num">' + (row.ko.length ? '<span class="bad" title="Fails a must-have">✕</span>' : f2(row.total) + ' <span style="color:var(--text-2)">#' + pos + '</span>') + '</td>';
+      });
+      h += '</tr>';
+    });
+    document.getElementById('scenTable').innerHTML = h + '</tbody>';
+  }
+
+  function strip(m, critId, w, flips) {
+    var seq = E.leaderAlong(m, st.view, critId, 100), s = '';
+    for (var i = 0; i < seq.length; i++) {
+      s += '<rect x="' + (i * 3) + '" y="4" width="3.05" height="12" fill="' + (seq[i] ? OPT[seq[i]].color : 'var(--text-3)') + '"/>';
+    }
+    s += '<rect x="' + (w * 30 - 1) + '" y="0" width="2.5" height="20" fill="var(--text-1)"/>';
+    return '<svg class="strip" viewBox="0 0 303 20" preserveAspectRatio="none" role="img" aria-label="Leader across weights 0 to 10">' + s + '</svg>';
+  }
+
+  function renderSens(m, v) {
+    var flips = E.weightFlips(m, st.view), frag = E.scoreFragility(m, st.view);
+    var fl = {}, fr = {};
+    flips.forEach(function (f) { fl[f.crit] = f; });
+    frag.forEach(function (f) { fr[f.crit] = f; });
+    var h = '<thead><tr><th>Criterion</th><th class="num">Weight</th><th style="min-width:180px">Leader as weight moves 0 → 10</th><th>Weight flip</th><th>Score gap</th></tr></thead><tbody>';
+    spec.criteria.forEach(function (c) {
+      var f = fl[c.id], g = fr[c.id], t = [];
+      if (f && f.down) t.push('below ' + f2(f.down.at) + ' → ' + nm(f.down.to));
+      if (f && f.up) t.push('above ' + f2(f.up.at) + ' → ' + nm(f.up.to));
+      var gap = '–';
+      if (g && isFinite(g.points)) {
+        if (g.leaderCan) gap = nm(v.leader) + ' −' + f1(g.points);
+        else if (g.rivalCan) gap = nm(v.runnerUp) + ' +' + f1(g.points);
+        else gap = 'cannot flip';
+        if (g.mustGap !== null && g.mustGap < g.points) gap += '<span class="why warn">' + nm(v.leader) + ' is ' + f1(g.mustGap) + ' above the must-have</span>';
+      }
+      h += '<tr><td>' + esc(c.name) + '</td><td class="num">' + f1(st.weights[c.id]) + '</td><td>' + strip(m, c.id, st.weights[c.id], f) + '</td>' +
+        '<td>' + (flips.length ? (t.length ? t.join('<br>') : '<span style="color:var(--teal)">holds 0–10</span>') : '–') + '</td><td>' + gap + '</td></tr>';
+    });
+    document.getElementById('sens').innerHTML = h + '</tbody>';
+    document.getElementById('legend').innerHTML = spec.options.map(function (o) { return '<span>' + sw(o.id) + esc(o.name) + '</span>'; }).join('');
+  }
+
+  function renderScores(m) {
+    var edit = st.view !== 'expected', cells = E.matrix(m, st.view);
+    document.getElementById('scoreHint').innerHTML = edit
+      ? '1–10, where 10 is best for you (a cheap option scores high on cost). Editing ' + esc(scenName(st.view)) + '.' +
+        (st.view !== 'base' ? ' Blue = differs from Base; set it back to the Base value to clear.' : ' Other scenarios inherit Base unless they override it.')
+      : 'Probability-weighted across scenarios, read-only. Pick Base, Best or Worst above to edit.';
+    var h = '<thead><tr><th>Criterion</th>' + spec.options.map(function (o) { return '<th>' + sw(o.id) + nm(o.id) + '</th>'; }).join('') + '</tr></thead><tbody>';
+    spec.criteria.forEach(function (c) {
+      h += '<tr><td>' + esc(c.name) + (c.must ? '<span class="why warn">must ≥ ' + f1(c.must.min) + (c.must.why ? ': ' + esc(c.must.why) : '') + '</span>' : '') + '</td>';
+      spec.options.forEach(function (o) {
+        var val = cells[o.id][c.id], isOv = edit && st.view !== 'base' && val !== st.base[o.id][c.id];
+        var src = spec.scores[o.id][c.id];
+        h += '<td><input type="number" min="1" max="10" step="0.5" value="' + (Math.round(val * 100) / 100) + '" ' +
+          (edit ? 'data-o="' + esc(o.id) + '" data-c="' + esc(c.id) + '"' : 'disabled') + ' class="' + (isOv ? 'ov' : '') + '" aria-label="' + esc(o.name + ' on ' + c.name) + '">' +
+          '<span class="why">' + esc(src.why) + (src.src ? ' <em>(' + esc(src.src) + ')</em>' : '') + '</span></td>';
+      });
+      h += '</tr>';
+    });
+    var t = document.getElementById('scores');
+    t.innerHTML = h + '</tbody>';
+    document.getElementById('scoresWrap').className = 'tablewrap' + (st.hideWhy ? ' hidewhy' : '');
+    document.getElementById('toggleWhy').textContent = st.hideWhy ? 'Show reasons' : 'Hide reasons';
+  }
+
+  function renderVerdict(v, m) {
+    var el = document.getElementById('verdict');
+    if (!v.leader) { el.innerHTML = '<h2 class="card__title">Verdict</h2><div class="lead bad">No option passes every must-have in this view.</div>'; return; }
+    var share = v.robustness[v.leader];
+    var cls = v.band === 'Robust' ? 'b-teal' : v.band === 'Leaning' ? 'b-amber' : 'b-red';
+    var h = '<h2 class="card__title">Verdict · ' + esc(scenName(v.view)) + '</h2><div class="lead">' + sw(v.leader) + nm(v.leader) + ' leads' +
+      '<span class="badge ' + cls + '">' + esc(v.band) + ' · wins ' + pf.format(share) + '</span></div><ul>';
+    if (v.runnerUp) {
+      var r = v.ranking.filter(function (x) { return !x.ko.length; });
+      h += '<li><span class="num">' + f2(r[0].total) + '</span> vs <span class="num">' + f2(r[1].total) + '</span> for ' + nm(v.runnerUp) + ', a margin of <span class="num">' + f2(v.margin) + '</span> on a 10-point scale.</li>';
+    }
+    if (v.nearestWeightFlip) {
+      var f = v.nearestWeightFlip;
+      h += '<li>Changes if <b>' + esc(CRIT[f.crit].name) + '</b> weight moves ' + (f.at < f.now ? 'below ' : 'above ') + '<span class="num">' + f2(f.at) + '</span> (now ' + f1(f.now) + '): ' + nm(f.to) + ' takes the lead.</li>';
+    } else if (v.runnerUp) {
+      h += '<li>No single weight in 0–10 changes the leader.</li>';
+    }
+    if (v.mostFragileScore) {
+      var g = v.mostFragileScore, c = CRIT[g.crit].name;
+      h += '<li>Most fragile score: ' + (g.leaderCan ? nm(v.leader) + ' on ' + esc(c) + ' coming in <span class="num">' + f1(g.points) + '</span> points lower'
+        : nm(v.runnerUp) + ' on ' + esc(c) + ' coming in <span class="num">' + f1(g.points) + '</span> points higher') + ' swaps the top two.</li>';
+    }
+    var sc = spec.scenarios.map(function (s) { return esc(s.name) + ' ' + (v.byScenario[s.id] ? nm(v.byScenario[s.id]) : '<span class="bad">none</span>'); });
+    h += '<li>By scenario: ' + sc.join(' · ') + '.</li>';
+    var kos = [];
+    spec.scenarios.forEach(function (s) {
+      var k = E.knockouts(m, s.id);
+      spec.options.forEach(function (o) { if (k[o.id].length) kos.push(nm(o.id) + ' fails ' + k[o.id].map(function (x) { return esc(CRIT[x].name); }).join(', ') + ' in ' + esc(s.name)); });
+    });
+    if (kos.length) h += '<li class="warn">Must-haves: ' + kos.join('; ') + '.</li>';
+    if (v.drift.changedLeader) h += '<li class="warn">Your starting weights pick ' + nm(v.drift.intakeLeader) + '. ' + nm(v.leader) + ' leads only because the weights moved after you saw the scores.</li>';
+    if (v.band === 'Too close to call') h += '<li>On these inputs this is close to a coin toss. The deciding factor is probably something the scores do not capture.</li>';
+    el.innerHTML = h + '</ul>';
+  }
+
+  var robustTimer = null;
+  // skipWeights: while a slider is being dragged, leave the weights panel alone or the drag breaks
+  function render(skipWeights) {
+    var m = model();
+    renderViewbar();
+    if (!skipWeights) renderWeights(m);
+    var v = E.verdict(m, st.view, { n: 2000 });
+    renderVerdict(v, m);
+    document.getElementById('rankHint').textContent = 'Weighted score out of 10 · ' + scenName(st.view) + ' view. The table shows every scenario with rank (✕ = fails a must-have).';
+    renderBars('bars', v.ranking.map(function (r) { return { id: r.id, v: r.total, ko: r.ko }; }), 10, f2);
+    renderScenTable(m);
+    renderSens(m, v);
+    renderScores(m);
+    renderBars('robust', spec.options.map(function (o) { return { id: o.id, v: v.robustness[o.id] || 0 }; }), 1, function (x) { return pf.format(x); });
+    save(KEY, st);
+    return v;
+  }
+
+  var notes = (spec.assumptions || []).map(function (a) { return '<li>' + esc(a) + '</li>'; });
+  spec.scenarios.forEach(function (s) { if (s.why) notes.push('<li><b>' + esc(s.name) + ':</b> ' + esc(s.why) + '</li>'); });
+  (spec.sources || []).forEach(function (s) { notes.push('<li class="mono" style="font-size:12px;color:var(--text-2)">' + esc(s) + '</li>'); });
+  notes.push('<li style="color:var(--text-2)">Weights set by: ' + esc(spec.weights_source || 'not stated') + '. Scores: Claude, from the reasons shown; edit any you disagree with.</li>');
+  document.getElementById('notes').innerHTML = notes.join('');
+
+  // light-touch updates while a slider is dragged; full render on release
+  document.addEventListener('input', function (e) {
+    var t = e.target;
+    if (t.dataset.w) { st.weights[t.dataset.w] = parseFloat(t.value); document.getElementById('wv-' + t.dataset.w).textContent = f1(st.weights[t.dataset.w]); clearTimeout(robustTimer); robustTimer = setTimeout(function () { render(true); }, 120); }
+  });
+  document.addEventListener('change', function (e) {
+    var t = e.target;
+    if (t.dataset.w) { render(); return; }
+    if (t.dataset.p) { st.p[t.dataset.p] = Math.max(0, parseFloat(t.value) || 0) / 100; render(); return; }
+    if (t.dataset.o) {
+      var val = Math.min(10, Math.max(1, parseFloat(t.value) || 1)), o = t.dataset.o, c = t.dataset.c;
+      if (st.view === 'base') st.base[o][c] = val;
+      else {
+        st.ov[st.view] = st.ov[st.view] || {}; st.ov[st.view][o] = st.ov[st.view][o] || {};
+        if (val === st.base[o][c]) delete st.ov[st.view][o][c]; else st.ov[st.view][o][c] = val;
+      }
+      render();
+    }
+  });
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (t.dataset && t.dataset.view) { st.view = t.dataset.view; render(); }
+  });
+  document.getElementById('resetW').onclick = function () { spec.criteria.forEach(function (c) { st.weights[c.id] = c.weight; }); render(); };
+  document.getElementById('resetAll').onclick = function () { var keep = st.hideWhy; st = fresh(); st.hideWhy = keep; render(); toast('Reset to the built version'); };
+  document.getElementById('toggleWhy').onclick = function () { st.hideWhy = !st.hideWhy; render(); };
+
+  function exportState() {
+    var m = model(), v = E.verdict(m, st.view, { n: 2000 });
+    var cells = {};
+    spec.scenarios.forEach(function (s) { cells[s.id] = m.cells[s.id]; });
+    return {
+      decision: spec.id, title: spec.title, exported: new Date().toISOString(), view: st.view,
+      leader: v.leader && OPT[v.leader].name, runner_up: v.runnerUp && OPT[v.runnerUp].name,
+      margin: v.margin, band: v.band, win_share: v.leader ? v.robustness[v.leader] : null,
+      by_scenario: v.byScenario, weights: st.weights, intake_weights: m.intakeWeights,
+      weights_changed_leader: v.drift.changedLeader, probabilities: E.normP(m), scores: cells
+    };
+  }
+  function toast(s) { var t = document.getElementById('toast'); t.textContent = s; setTimeout(function () { t.textContent = ''; }, 2500); }
+  document.getElementById('copy').onclick = function () {
+    var txt = 'Decision simulator result:\n' + JSON.stringify(exportState(), null, 1);
+    function fallback() { var a = document.createElement('textarea'); a.value = txt; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); toast('Copied'); } catch (e) { toast('Copy blocked: use Download'); } a.remove(); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function () { toast('Copied: paste it to Claude'); }, fallback); else fallback();
+  };
+  document.getElementById('download').onclick = function () {
+    var b = new Blob([JSON.stringify(exportState(), null, 1)], { type: 'application/json' });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = spec.id + '-result.json'; document.body.appendChild(a); a.click(); a.remove();
+  };
+
+  var root = document.documentElement, themeBtn = document.getElementById('theme');
+  function setTheme(t) { if (t === 'light') root.setAttribute('data-theme', 'light'); else root.removeAttribute('data-theme'); themeBtn.textContent = t === 'light' ? 'Dark' : 'Light'; }
+  setTheme(load('decision-sim:theme') || 'dark');
+  themeBtn.onclick = function () { var t = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light'; setTheme(t); save('decision-sim:theme', t); };
+
+  render();
+})();
+</script>
+</body>
+</html>

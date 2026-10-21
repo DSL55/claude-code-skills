@@ -1,0 +1,25 @@
+{
+ "id": "fixture-abc",
+ "title": "Fixture decision",
+ "question": "Which of A, B or C?",
+ "date": "2026-10-16",
+ "weights_source": "user",
+ "options": [{"id": "a", "name": "Option A"}, {"id": "b", "name": "Option B"}, {"id": "c", "name": "Option C"}],
+ "criteria": [
+  {"id": "cost", "name": "Cost", "weight": 5, "must": {"min": 4, "why": "Cannot go below 4"}},
+  {"id": "comfort", "name": "Comfort", "weight": 4},
+  {"id": "risk", "name": "Risk", "weight": 1}
+ ],
+ "scores": {
+  "a": {"cost": {"s": 4, "why": "a1"}, "comfort": {"s": 9, "why": "a2"}, "risk": {"s": 8, "why": "a3"}},
+  "b": {"cost": {"s": 8, "why": "b1"}, "comfort": {"s": 6, "why": "b2"}, "risk": {"s": 7, "why": "b3"}},
+  "c": {"cost": {"s": 9, "why": "c1"}, "comfort": {"s": 3, "why": "c2"}, "risk": {"s": 4, "why": "c3"}}
+ },
+ "scenarios": [
+  {"id": "base", "name": "Base", "p": 0.5},
+  {"id": "best", "name": "Best", "p": 0.25, "overrides": {"a": {"cost": 6}}, "why": "A's price falls"},
+  {"id": "worst", "name": "Worst", "p": 0.25, "overrides": {"a": {"cost": 3}, "b": {"comfort": 4}}, "why": "A's price rises; B disappoints"}
+ ],
+ "assumptions": ["Fixture only"],
+ "sources": ["hand-computed"]
+}
