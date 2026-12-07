@@ -1,5 +1,7 @@
 # claude-code-skills
 
+Maintained by S.K. Lam.
+
 A small, curated library of Claude Code skills — practical, battle-tested, drop-in.
 
 Each file is a self-contained skill: copy it into `~/.claude/skills/<name>/SKILL.md` (or your project's `.claude/skills/`), restart Claude Code, and invoke.
