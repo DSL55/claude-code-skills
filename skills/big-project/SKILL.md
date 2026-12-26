@@ -13,23 +13,27 @@ Alex Albert's advice for bigger projects comes down to one line: "Give Claude ti
 - Look for earlier work on the same topic in the project (files, notes, past outputs) and mention it before going further.
 
 ## 2. Set the bar
-- Ask the user which details they will look at first. Example: "I'll notice if one tree or the water in the background looks fake."
+- If the user already said what they will look at, use that and do not ask again. Otherwise ask which details they will look at first. Example: "I'll notice if one tree or the water in the background looks fake."
 - Write the answers as a numbered **bar list**. Each line is something a person or a check can test: "every number ties to its source row", "dark mode has no unreadable text", "loads in under 2 s". Add 2-3 lines of your own that the user is likely to judge by and did not name, and mark them as yours.
 - Collect **references**: files, pages, screenshots or earlier outputs that show what good looks like. Steps 4 and 5 compare against them.
 
 ## 3. Agree how you work together
-Offer three working modes and recommend one:
+Default to mode (a) and say so in one line. Switch only if the user objects or asks for (b) or (c):
 - **(a) Check in at the end** (default for long builds): "Take your time. If a question comes up, make your best call and flag it so I can review it at the end."
 - **(b) Notes at milestones**: stop at each named milestone for the user's notes.
 - **(c) Close collaboration**: show each section before the next.
 
 Also agree where the work lives (confirm the folder; never invent a path), and which actions stop for approval whatever the mode: sending, posting, spending money, deleting files, signing up for paid services.
 
-Ask any open questions as one numbered list, each with a recommended answer. Once the user approves the wording, write the **brief** (idea + bar list + references + mode) to `BRIEF.md` in the project folder, and turn the steps into a visible task list.
+**Set up for a long run.** Before building, check that the run can actually last hours:
+- **No stalls.** Name the commands the build will need (installs, test runs, file writes, a local server). If the session would stop to ask permission for them, tell the user now which setting to change (auto mode, or allowing those tools), before they leave.
+- **A way to look.** For each bar line, name how it will be checked: a test, script output, a recomputed number, a screenshot or a browser view. If visual output cannot be seen (no screenshot or browser tool), say so now and mark those lines *needs your eye*, rather than finding out at the end.
+
+Ask only the questions still open, as one numbered list, each with a recommended answer. Once the user approves the wording, write the **brief** (idea + bar list + references + mode) to `BRIEF.md` in the project folder, and turn the steps into a visible task list.
 
 ## 4. Check the work as it goes
 - **Rough version first.** Build an end-to-end rough cut before polishing any one part, so the shape can be judged early.
-- **Look after every change.** Look the way the user will: render the page and screenshot it, run the script and read the output, recompute the totals, open the file. Compare it to the references and the bar list, fix what looks off, then look again. A change has not been looked at until its output has been inspected; finishing the edit does not count.
+- **Look after every change.** Look the way the user will: render the page and screenshot it, run the script and read the output, recompute the totals, open the file. Compare it to the references and the bar list, fix what looks off, then look again. A change has not been looked at until its output has been inspected; finishing the edit does not count. Visual work is judged from a screenshot or browser view, never by reading the code; with neither available, the line stays *needs your eye* in the final report.
 - When code can test a bar line (a count, a number that ties, a missing field, a page that loads), write the check once and run it on every pass, not by eye.
 - **Decision log.** In mode (a), each judgement call goes in `DECISIONS.md` as one line: the question, the call made, why, and how to reverse it. Stop to ask only when different readings lead to materially different work *and* the wrong one would be costly to undo.
 - Long runs: write a short progress note at each milestone (doing now / done / next), so a context reset loses nothing.
